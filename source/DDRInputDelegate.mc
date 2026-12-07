@@ -8,7 +8,7 @@ class DDRInputDelegate extends WatchUi.InputDelegate {
         _gameView = gameView;
     }
 
-    function onKey(key) {
-        return _gameView.handleKey(key);
+    function onKey(keyEvent) {
+        return _gameView.handleKey(keyEvent.getKey());
     }
 }

@@ -75,11 +75,11 @@ class DDRView extends WatchUi.View {
 
     function handleKey(key) {
         if (!_started) {
-            if (key == WatchUi.KEY_ENTER) {
+            if (key == WatchUi.KEY_UP) {
                 startGame();
                 return true;
             }
-            if (key == WatchUi.KEY_ESC) {
+            if (key == WatchUi.KEY_MENU) {
                 _difficulty = (_difficulty + 1) % 3;
                 _chart = GeneratedData.getChart(_difficulty);
                 resetHits();
@@ -129,9 +129,9 @@ class DDRView extends WatchUi.View {
     }
 
     function keyToLane(key) {
-        if (key == WatchUi.KEY_UP) { return 0; }
-        if (key == WatchUi.KEY_DOWN) { return 1; }
-        if (key == WatchUi.KEY_ENTER) { return 2; }
+        if (key == WatchUi.KEY_LIGHT) { return 0; }
+        if (key == WatchUi.KEY_ENTER) { return 1; }
+        if (key == WatchUi.KEY_DOWN) { return 2; }
         if (key == WatchUi.KEY_ESC) { return 3; }
         return -1;
     }
@@ -209,8 +209,8 @@ class DDRView extends WatchUi.View {
 
         if (!_started) {
             dc.drawText(_width / 2, _height / 2 - 12, Graphics.FONT_SMALL, "DDR WATCH", Graphics.TEXT_JUSTIFY_CENTER);
-            dc.drawText(_width / 2, _height / 2 + 5, Graphics.FONT_TINY, "ENTER: START", Graphics.TEXT_JUSTIFY_CENTER);
-            dc.drawText(_width / 2, _height / 2 + 18, Graphics.FONT_TINY, "ESC: DIFFICULTY", Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(_width / 2, _height / 2 + 5, Graphics.FONT_TINY, "UP: START", Graphics.TEXT_JUSTIFY_CENTER);
+            dc.drawText(_width / 2, _height / 2 + 18, Graphics.FONT_TINY, "MENU: DIFFICULTY", Graphics.TEXT_JUSTIFY_CENTER);
             return;
         }
 
@@ -235,9 +235,9 @@ class DDRView extends WatchUi.View {
     }
 
     function laneLabel(lane) {
-        if (lane == 0) { return "UP"; }
-        if (lane == 1) { return "DOWN"; }
-        if (lane == 2) { return "A"; }
-        return "B";
+        if (lane == 0) { return "TL"; }
+        if (lane == 1) { return "TR"; }
+        if (lane == 2) { return "BL"; }
+        return "BR";
     }
 }

@@ -1,69 +1,103 @@
 # DDR Watch Edition
 
-A Dance Dance Revolution-inspired rhythm game for the Garmin Instinct 2, designed to be played directly on the watch with its physical buttons.
+A four-lane Dance Dance Revolution-inspired rhythm game for the Garmin Instinct 2. The game is designed around the watch's physical buttons and its built-in tone generator.
 
-The goal is to turn MIDI songs into compact note charts that can run on the watch without a paired smartphone during gameplay.
+## Current implementation
 
-## Project goals
-- Play four-lane rhythm charts using the Instinct 2's physical buttons.
-- Import MIDI files supplied by the user.
-- Generate multiple chart difficulties from the same MIDI source.
-- Keep watch-side chart data compact for a wearable device.
-- Build and install the app using the Garmin Connect IQ SDK.
+The first watch-app scaffold is now in the repository:
 
-## Current status
-The watch application, MIDI conversion tool, difficulty generation, and build workflow are planned but are not implemented yet.
+- Monkey C Connect IQ app entry point and input delegate.
+- Four-lane playfield drawn with native graphics primitives (no external art assets required).
+- Falling notes, hit window, score, combo, misses, start/replay flow.
+- Python MIDI converter for generating three chart difficulties.
+- Monophonic tone sequence generation using **highest active MIDI pitch wins**.
+
+This is an initial development scaffold. It has not yet been compiled with the Garmin SDK or tested on an Instinct 2. The four-button mapping and tone playback behavior need device/simulator validation.
+
+## Repository layout
+
+- `manifest.xml`, `monkey.jungle` — Connect IQ project configuration.
+- `source/` — Monkey C watch application.
+- `source/GeneratedData.mc` — generated chart/audio data (currently contains a small demo fallback).
+- `resources/strings/` — app name resource.
+- `tools/midi_to_chart.py` — MIDI parser, difficulty generator, and tone-track generator.
+- `tools/requirements.txt` — Python dependencies.
+- `Dance Dance Revolution - Butterfly.mid` — MIDI file supplied for the initial Butterfly template.
 
 ## Requirements
-- Garmin Instinct 2
-- Garmin Connect IQ SDK and Monkey C tools
-- Visual Studio Code with the Monkey C extension (recommended)
-- Python 3 for the planned MIDI conversion utility
 
-The app is intended to run locally on the watch. A phone connection should not be required to play songs once the app has been built and installed.
+- Garmin Instinct 2.
+- Garmin Connect IQ SDK.
+- Visual Studio Code with the Garmin Monkey C extension, or the SDK's `monkeyc` compiler.
+- Python 3.9 or newer.
 
-## Adding your MIDI files
-You will provide the MIDI files for the songs you want to play. The initial example song is Butterfly by Smile.dk; the repository includes the user-provided MIDI file at the repository root.
+## Generate charts from your MIDI
 
-When the converter is added, the intended workflow will be:
-1. Put your legally obtained MIDI file in the project's MIDI input folder.
-2. Run the chart-building script.
-3. Generate Easy, Normal, and Hard charts.
-4. Build the Connect IQ app.
-5. Install the resulting app on the Instinct 2.
+From the repository root on Windows:
 
-The exact input folder and command will be documented when the converter is implemented. The MIDI file will be the source of truth, so changing songs should not require editing the watch application's source code.
+```powershell
+py -m pip install -r tools/requirements.txt
+py tools/midi_to_chart.py "Dance Dance Revolution - Butterfly.mid" --title "Butterfly"
+```
 
-## Monophonic watch audio: highest-note priority
-The Instinct 2's beep playback can produce only one tone at a time. The MIDI playback/conversion logic must therefore reduce overlapping MIDI notes to a single audible note:
+The script writes `source/GeneratedData.mc`. Run it again whenever you replace the MIDI file or add a different song. The generated data is compiled into the watch app; the watch does not need to parse a MIDI file itself.
 
-- At every moment, consider all MIDI notes that are currently held/active.
-- Play only the active note with the highest pitch.
-- If that highest note ends while a lower note is still active, switch to the next-highest active note.
-- If two or more notes have the same pitch, treat them as one audible pitch rather than trying to play them together.
-- When no MIDI notes are active, stop the tone.
+You can use another MIDI file and title:
 
-This is a highest-pitch-priority monophonic mix, not a chord/arpeggio. It preserves the top line when the source MIDI contains chords or multiple instruments and avoids trying to sound multiple beeps simultaneously.
+```powershell
+py tools/midi_to_chart.py "path\to\your-song.mid" --title "Your Song"
+```
 
-## Planned difficulty levels
-- Easy: simpler patterns with fewer simultaneous or closely spaced steps.
-- Normal: more varied patterns with moderate note density.
-- Hard: denser patterns and more challenging sequences.
+The converter currently creates:
+- **Easy:** wider spacing between steps.
+- **Normal:** medium note spacing.
+- **Hard:** all detected onset groups.
 
-Exact chart-generation rules will be tuned during implementation and testing on the watch.
+The four lanes are assigned deterministically from the MIDI pitch. Chord notes that begin in the same short timing bucket are reduced to one step using the highest pitch, so a single button press can represent that instant.
+
+## Highest-note-only audio
+
+The Instinct 2 tone generator is monophonic for this use. The converter therefore creates a timeline from every MIDI note-on/note-off boundary. For each time slice:
+
+1. Find all MIDI notes that are currently active.
+2. Select the note with the greatest MIDI pitch.
+3. Emit only that pitch as a tone.
+4. If it ends while a lower note remains active, return to the next-highest active pitch.
+5. Emit a quiet placeholder segment when no notes are active, preserving the timing of rests.
+
+This means overlapping chords and instruments never request simultaneous tones. It follows the highest active melody line rather than arpeggiating chords.
 
 ## Controls
-The game is intended to use four physical buttons as the four rhythm lanes. The final lane-to-button mapping will be documented after verifying the Instinct 2's Connect IQ input events and testing on-device.
+
+The initial input delegate maps four Connect IQ key events to lanes:
+
+| Lane | Connect IQ key |
+|---|---|
+| 1 | Up |
+| 2 | Down |
+| 3 | Enter |
+| 4 | Escape / Back |
+
+Enter starts the song from the title screen. Escape cycles difficulty before starting. This mapping is provisional until tested against the Instinct 2's physical button events; the watch has five physical buttons and the exact usable key events may differ from this initial mapping.
+
+## Build and install
+
+1. Install the Garmin Connect IQ SDK and Monkey C extension.
+2. Open this repository folder in Visual Studio Code.
+3. Generate `source/GeneratedData.mc` using the command above.
+4. Use the Monkey C extension's **Build for Device** command and select **Instinct 2**.
+5. Copy the generated `.PRG` file to the watch's `GARMIN/APPS` folder, or use the extension's supported device installation workflow.
+
+A developer key may be required by the SDK build process. The exact command-line build invocation depends on the local SDK installation and signing key.
+
+## Known prototype limitations
+
+- The app has not yet been compiled or tested on hardware.
+- Tone profiles are currently submitted as one sequence; maximum practical sequence length and tone timing must be checked on the watch.
+- A 1 Hz tone profile is used as a rest placeholder to preserve timing. If the Instinct 2 does not treat this as silent, the audio scheduler will need a different rest implementation.
+- The first chart-generation pass uses pitch-based lane assignment and simple spacing rules; it is not yet a full StepMania-style chart authoring system.
+- The UI uses simple drawn shapes and text rather than bitmap artwork.
 
 ## Copyright and music
-You provide the MIDI files and are responsible for having the rights or permission needed to use them. Do not commit copyrighted MIDI arrangements unless you have permission to redistribute them. The project code and chart-generation tools are separate from the music files.
 
-## Planned project contents
-- A Monkey C Connect IQ watch application.
-- A Python MIDI-to-chart converter.
-- Difficulty-generation logic.
-- A monophonic MIDI playback track using highest-active-pitch priority.
-- Generated chart resources packaged with the watch app.
-- Build and installation instructions for the Garmin Instinct 2.
-
-More detailed commands will be added as these components are implemented.
+Only use MIDI files you have the right or permission to use. Do not redistribute copyrighted arrangements without permission. The MIDI file currently in the repository was added by the repository owner; this project does not provide other song arrangements.

@@ -1,0 +1,9 @@
+*.prg
+*.iq
+*.debug.xml
+*.mss
+*.mir
+*.bak
+__pycache__/
+.venv/
+tools/.venv/

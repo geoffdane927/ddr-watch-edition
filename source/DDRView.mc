@@ -193,8 +193,8 @@ class DDRView extends WatchUi.View {
 
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.drawText(_width / 2, 2, Graphics.FONT_TINY, GeneratedData.getSongTitle(), Graphics.TEXT_JUSTIFY_CENTER);
-        dc.drawText(2, 15, Graphics.FONT_TINY, "S:" + _score, Graphics.TEXT_JUSTIFY_LEFT);
-        dc.drawText(_width - 2, 15, Graphics.FONT_TINY, "M:" + _misses, Graphics.TEXT_JUSTIFY_RIGHT);
+        dc.drawText(2, 15, Graphics.FONT_TINY, "S:" + _score.toString(), Graphics.TEXT_JUSTIFY_LEFT);
+        dc.drawText(_width - 2, 15, Graphics.FONT_TINY, "M:" + _misses.toString(), Graphics.TEXT_JUSTIFY_RIGHT);
 
         for (var lane = 0; lane < LANE_COUNT; lane += 1) {
             var x = lane * laneWidth;

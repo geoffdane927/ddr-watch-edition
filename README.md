@@ -71,14 +71,14 @@ This means overlapping chords and instruments never request simultaneous tones. 
 
 The initial input delegate maps four Connect IQ key events to lanes:
 
-| Lane | Connect IQ key |
-|---|---|
-| 1 | Up |
-| 2 | Down |
-| 3 | Enter |
-| 4 | Escape / Back |
+| Lane | Physical corner | Connect IQ key |
+|---|---|---|
+| 1 | Top-left | Light |
+| 2 | Top-right | Enter / GPS |
+| 3 | Bottom-left | Down |
+| 4 | Bottom-right | Escape / Back |
 
-Enter starts the song from the title screen. Escape cycles difficulty before starting. This mapping is provisional until tested against the Instinct 2's physical button events; the watch has five physical buttons and the exact usable key events may differ from this initial mapping.
+The middle-left Up/Menu button starts the song from the title screen; Menu cycles difficulty. This uses the four corner controls for gameplay and keeps the middle-left button for menu actions. Physical key delivery still needs to be verified on the Instinct 2.
 
 ## Build and install
 
